@@ -3,7 +3,13 @@ import { friendlyError } from './supabase-client.js';
 
 const safeReturnTo = () => {
   const value = new URLSearchParams(location.search).get('return_to') || '';
-  return value.startsWith('/') && !value.startsWith('//') ? value : '';
+  if (!value.startsWith('/') || value.startsWith('//')) return '';
+  try {
+    const target = new URL(value, window.location.origin);
+    return target.origin === window.location.origin ? `${target.pathname}${target.search}${target.hash}` : '';
+  } catch {
+    return '';
+  }
 };
 
 const form = document.querySelector('[data-auth-form]');
@@ -28,7 +34,8 @@ if (form) {
         }
       } else {
         await signIn(form.email.value.trim(), form.password.value);
-        window.location.href = safeReturnTo() || 'dashboard.html';
+        const destination = new URL(safeReturnTo() || 'dashboard.html', window.location.href);
+        window.location.assign(destination.href);
       }
     } catch (error) {
       message.textContent = friendlyError(error, 'We could not complete that request. Please check your details and try again.');

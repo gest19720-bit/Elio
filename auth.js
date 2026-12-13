@@ -10,6 +10,7 @@ export async function signUp({ fullName, email, password }) {
 export async function signIn(email, password) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
+  if (!data.session) throw new Error('Sign-in did not return an active session. Confirm the account email, then try again.');
   return data;
 }
 
