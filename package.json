@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "dependencies": {
+    "@composio/core": "^0.21.0",
+    "@supabase/supabase-js": "^2.57.0",
+    "three": "^0.187.0"
+  }
+}
