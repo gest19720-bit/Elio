@@ -1,0 +1,350 @@
+/* =========================================================
+   ELIO — IN-PAGE GUIDE
+   The banner nudge, the help panel, and the spotlight tour:
+   one dimmed stage, a rounded cutout with a breathing ring,
+   and a coachmark that flips and clamps around its target.
+   Layers: panel 65 < blocker 1 / spotlight 2 / card 3 in a
+   z-70 tour layer. Toast (80) stays above everything.
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   Banner — the in-flow nudge under the page header
+--------------------------------------------------------- */
+.guide-banner{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  padding:16px 18px;
+  margin:-8px 0 26px;
+  box-shadow:var(--shadow-sm);
+  animation:guideBannerIn .5s var(--ease);
+}
+@keyframes guideBannerIn{from{opacity:0;transform:translateY(-6px)}}
+.guide-banner > .mascot{
+  width:46px;height:46px;
+  border-radius:14px;
+  font-size:24px;
+  background:var(--elio-blue-light);
+  color:var(--elio-blue);
+  box-shadow:none;
+  flex-shrink:0;
+}
+.guide-banner-copy{flex:1;min-width:0}
+.guide-banner-copy h3{font-size:15px;margin-top:6px}
+.guide-banner-copy p{font-size:13px;margin-top:3px}
+.guide-banner-actions{display:flex;gap:8px;flex-shrink:0}
+
+/* ---------------------------------------------------------
+   Help panel — "Guide" in the rail opens this dialog
+--------------------------------------------------------- */
+.guide-panel-layer{
+  position:fixed;
+  inset:0;
+  z-index:65;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:rgba(13,17,23,.5);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  animation:guideFadeIn .22s var(--ease);
+}
+@keyframes guideFadeIn{from{opacity:0}}
+.guide-panel{
+  background:var(--surface);
+  border-radius:var(--radius-xl);
+  padding:26px;
+  width:100%;
+  max-width:460px;
+  max-height:calc(100vh - 48px);
+  overflow-y:auto;
+  box-shadow:var(--shadow-lg);
+  animation:guidePanelIn .32s var(--ease);
+}
+@keyframes guidePanelIn{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.guide-panel-head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.guide-panel .mascot{
+  width:46px;height:46px;
+  border-radius:14px;
+  font-size:24px;
+  background:var(--elio-blue-light);
+  color:var(--elio-blue);
+  box-shadow:none;
+  flex-shrink:0;
+}
+.guide-panel-heading{flex:1;min-width:0}
+.guide-panel-heading h2{margin-top:4px;font-size:19px}
+.guide-panel-heading p{margin-top:3px;font-size:13px}
+.guide-panel-close{
+  width:30px;height:30px;
+  border-radius:50%;
+  display:grid;place-items:center;
+  font-size:17px;
+  color:var(--text-tertiary);
+  background:transparent;
+  flex-shrink:0;
+  transition:background var(--speed) var(--ease), color var(--speed) var(--ease);
+}
+.guide-panel-close:hover{background:var(--surface-secondary);color:var(--text-primary)}
+.guide-panel-body{display:grid}
+.guide-panel-body section{padding:15px 0}
+.guide-panel-body section + section{border-top:1px solid var(--surface-secondary)}
+.guide-panel-body h3{
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--text-tertiary);
+}
+.guide-panel-body p{margin-top:6px;font-size:13.5px;line-height:1.6}
+.guide-panel-meta{display:flex;gap:8px;margin:4px 0 16px}
+.guide-panel-actions{display:flex;gap:10px;justify-content:flex-end}
+
+/* ---- Meta chips — shared by panel, welcome, banner ---- */
+.guide-meta-chip{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 11px;
+  border-radius:var(--radius-pill);
+  background:var(--surface-secondary);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.03em;
+  color:var(--text-secondary);
+  white-space:nowrap;
+}
+
+/* ---------------------------------------------------------
+   Tour stage — blocker, spotlight cutout, coachmark
+--------------------------------------------------------- */
+.guide-layer{position:fixed;inset:0;z-index:70;pointer-events:none}
+
+/* Transparent shield: swallows clicks so the page is inert
+   during a step. Doubles as the dimmed backdrop for the
+   welcome and completion modals (guide-layer--plain). */
+.guide-blocker{position:absolute;inset:0;pointer-events:auto}
+.guide-layer--plain .guide-blocker{
+  background:rgba(11,15,22,.5);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  animation:guideFadeIn .25s var(--ease);
+}
+
+/* The cutout: a transparent rounded rect whose giant
+   box-shadow dims everything outside it. Transitions glide
+   it from step to step; --instant snaps the first placement. */
+.guide-spotlight{
+  position:absolute;
+  z-index:2;
+  border-radius:18px;
+  pointer-events:none;
+  box-shadow:
+    0 0 0 200vmax rgba(11,15,22,.56),
+    inset 0 0 0 1.5px rgba(255,255,255,.32);
+  transition:
+    top .5s var(--ease),
+    left .5s var(--ease),
+    width .5s var(--ease),
+    height .5s var(--ease),
+    opacity .3s var(--ease);
+}
+.guide-spotlight--instant{transition:none}
+.guide-spotlight--hide{opacity:0}
+
+/* Breathing ring that draws the eye to the cutout */
+.guide-spotlight::after{
+  content:"";
+  position:absolute;
+  inset:-5px;
+  border-radius:inherit;
+  box-shadow:0 0 0 2.5px var(--elio-blue);
+  opacity:0;
+  animation:guideRing 2.6s var(--ease) .6s infinite;
+}
+@keyframes guideRing{0%{opacity:0}30%{opacity:.8}70%{opacity:.8}100%{opacity:0}}
+
+/* ---------------------------------------------------------
+   Coachmark card — positioned by guide.js, caret included
+--------------------------------------------------------- */
+.guide-card{
+  position:absolute;
+  z-index:3;
+  width:min(350px,calc(100vw - 28px));
+  max-height:calc(100vh - 24px);
+  overflow-y:auto;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  padding:20px 22px 18px;
+  box-shadow:0 24px 60px rgba(15,23,42,.24), 0 4px 14px rgba(15,23,42,.12);
+  pointer-events:auto;
+  transition:top .5s var(--ease), left .5s var(--ease);
+}
+.guide-card--enter{animation:guideCardIn .34s var(--ease)}
+@keyframes guideCardIn{from{opacity:0;transform:translateY(12px) scale(.98)}}
+
+.guide-card h2{font-size:17.5px;letter-spacing:-.02em;margin-top:7px}
+.guide-card > p{margin-top:8px;font-size:13.5px;line-height:1.6;color:var(--text-secondary)}
+
+/* Skip sits top-right, above the flow */
+.guide-card-skip{
+  position:absolute;
+  top:9px;right:9px;
+  width:28px;height:28px;
+  border-radius:50%;
+  display:grid;place-items:center;
+  font-size:16px;
+  line-height:1;
+  color:var(--text-tertiary);
+  background:transparent;
+  transition:background var(--speed) var(--ease), color var(--speed) var(--ease);
+}
+.guide-card-skip:hover{background:var(--surface-secondary);color:var(--text-primary)}
+
+/* Footer: progress dots + Back / Next */
+.guide-card-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:18px;
+  padding-top:14px;
+  border-top:1px solid var(--surface-secondary);
+}
+.guide-card .stepper{margin:0;gap:6px}
+.guide-card .step-dot{width:16px;height:4px}
+.guide-card .step-dot.active{width:26px}
+.guide-card-nav{display:flex;gap:8px}
+.guide-card[data-single] .stepper{display:none}
+
+/* Caret — a rotated square whose two outer edges match the
+   card border. Position comes from --caret-x / --caret-y. */
+.guide-card::before{
+  content:"";
+  position:absolute;
+  width:14px;height:14px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  transform:rotate(45deg);
+  display:none;
+}
+.guide-card[data-caret="top"]::before{
+  display:block;
+  top:-7.5px;
+  left:var(--caret-x,50%);
+  margin-left:-7px;
+  border-bottom:0;border-right:0;
+  border-radius:3px 0 0 0;
+}
+.guide-card[data-caret="bottom"]::before{
+  display:block;
+  bottom:-7.5px;
+  left:var(--caret-x,50%);
+  margin-left:-7px;
+  border-top:0;border-left:0;
+  border-radius:0 0 3px 0;
+}
+.guide-card[data-caret="left"]::before{
+  display:block;
+  left:-7.5px;
+  top:var(--caret-y,50%);
+  margin-top:-7px;
+  border-top:0;border-right:0;
+  border-radius:3px 0 0 0;
+}
+.guide-card[data-caret="right"]::before{
+  display:block;
+  right:-7.5px;
+  top:var(--caret-y,50%);
+  margin-top:-7px;
+  border-bottom:0;border-left:0;
+  border-radius:0 0 0 3px;
+}
+
+/* ---------------------------------------------------------
+   Welcome & completion — centered modal cards, no cutout
+--------------------------------------------------------- */
+.guide-layer--plain .guide-spotlight{display:none}
+.guide-card--modal{
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:min(430px,calc(100vw - 40px));
+  max-height:calc(100vh - 40px);
+  text-align:center;
+  padding:30px 30px 26px;
+  border-radius:var(--radius-lg);
+}
+.guide-card--modal.guide-card--enter{animation:guideModalIn .38s var(--ease)}
+@keyframes guideModalIn{from{opacity:0;transform:translate(-50%,-47%) scale(.97)}}
+.guide-modal-mascot{
+  width:56px;height:56px;
+  margin:0 auto 14px;
+  border-radius:18px;
+  display:grid;place-items:center;
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:30px;
+  background:var(--elio-blue-light);
+  color:var(--elio-blue);
+}
+.guide-card--modal h2{font-size:21px}
+.guide-card--modal > p{margin-top:10px;max-width:38ch;margin-left:auto;margin-right:auto}
+.guide-meta{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.guide-card-foot--center,
+.guide-welcome-actions{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  border-top:0;
+  padding-top:0;
+  margin-top:20px;
+}
+.guide-hint{
+  display:block;
+  margin-top:16px;
+  font-size:11.5px;
+  color:var(--text-tertiary);
+}
+.guide-done-check{
+  width:46px;height:46px;
+  margin:0 auto 14px;
+  border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--success-light);
+  color:var(--success);
+  font-size:20px;
+  font-weight:800;
+}
+
+/* ---------------------------------------------------------
+   Mobile — coachmark becomes a bottom sheet above the tab bar
+--------------------------------------------------------- */
+@media (max-width:900px){
+  .guide-card{
+    width:auto;
+    max-height:62vh;
+    border-radius:var(--radius-lg);
+  }
+  .guide-card::before{display:none!important}
+  .guide-spotlight{border-radius:14px}
+  .guide-banner{
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .guide-banner-copy{flex:1 1 calc(100% - 60px)}
+  .guide-banner-actions{width:100%}
+  .guide-banner-actions .btn{flex:1 1 auto}
+  .guide-panel-layer{padding:0;align-items:flex-end}
+  .guide-panel{
+    max-width:none;
+    border-radius:var(--radius-xl) var(--radius-xl) 0 0;
+    max-height:88vh;
+    padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));
+  }
+}

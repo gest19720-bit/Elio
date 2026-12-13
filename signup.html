@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#142723">
+  <title>Create your Elio workspace</title>
+  <link rel="icon" type="image/jpeg" href="elio-logo.jpeg">
+  <link rel="stylesheet" href="variables.css">
+  <link rel="stylesheet" href="global.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="auth-motion.css">
+</head>
+<body class="auth-shell">
+  <a class="auth-skip" href="#auth-form">Skip to form</a>
+  <main class="auth-page">
+    <section class="auth-panel" aria-labelledby="auth-title">
+      <a class="auth-brand" href="index.html" aria-label="Elio home">
+        <img class="brand-mark" src="elio-logo.jpeg" alt=""><strong class="brand-name">elio</strong>
+      </a>
+      <div class="form-card auth-form-card">
+        <p class="auth-overline">A workspace for the work behind your work</p>
+        <h1 id="auth-title">Make room to run your business.</h1>
+        <p class="auth-lede">Create your account. We’ll set up the workspace around what matters to you.</p>
+        <form id="auth-form" data-auth-form="signup" class="auth-form">
+          <div class="field"><label for="fullName">Your name</label><input id="fullName" name="fullName" autocomplete="name" placeholder="Jordan Lee" required></div>
+          <div class="field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required></div>
+          <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="password-hint" placeholder="At least 8 characters" required><small id="password-hint" class="field-hint">Use at least 8 characters.</small></div>
+          <p class="auth-message" data-message aria-live="polite"></p>
+          <button class="btn btn-primary auth-submit" type="submit"><span>Create workspace</span><span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="login.html">Sign in</a></p>
+        <a class="auth-back" href="index.html">← Back to Elio</a>
+      </div>
+    </section>
+    <aside class="auth-aside" aria-label="Elio's planned owner-led workflow">
+      <div class="auth-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><svg class="art-signal" viewBox="0 0 540 420" preserveAspectRatio="none"><path d="M120 83 C205 27 330 36 415 91 S473 246 383 315 S182 345 105 281 S43 146 120 83"></path></svg><span class="art-core">e</span><span class="art-node node-invoice"><i></i>Invoice</span><span class="art-node node-schedule"><i></i>Schedule</span><span class="art-node node-payroll"><i></i>Payroll</span><span class="art-node node-mcp"><i></i>MCP</span><span class="art-node node-agent"><i></i>Personal AI</span></div>
+      <div class="auth-story">
+        <p class="auth-overline">One connected owner’s flow</p>
+        <h2>From the first invoice to the final review.</h2>
+        <p>Elio is being rebuilt to bring everyday business work into one place, with important decisions staying yours.</p>
+        <div class="story-foot"><span class="status-pip"></span>A connected workspace is taking shape</div>
+      </div>
+    </aside>
+  </main>
+  <script type="module" src="auth-page.js"></script>
+</body>
+</html>

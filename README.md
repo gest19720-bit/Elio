@@ -1,48 +1,56 @@
-# Elio — Pre-Launch Landing Page & Waitlist
+# Elio — the work behind your business
 
-A pre-launch marketing site for **Elio**, an upcoming AI Back-Office Agent for small businesses. Built with plain HTML, CSS, and vanilla JavaScript — no frameworks, no build step.
+Elio is an owner-led small-business workspace built with HTML, CSS, vanilla JavaScript modules, Supabase Auth/Postgres/RLS, and server-side Edge Functions. The landing page, account flow, onboarding, and authenticated workspace now follow one owner-reviewed workflow.
 
-## What's included
+## Rebuilt workspace
 
-- `index.html` — the main landing page (hero, problem/solution, features, how it works, integrations, FAQ)
-- `waitlist.html` — a 5-step waitlist form that collects market research
-- `success.html` — post-signup page with a referral link and social sharing
-- `privacy.html`, `terms.html`, `contact.html` — supporting pages
-- `css/` — `style.css` (design system + shared components), `waitlist.css` (form + success page), `responsive.css` (breakpoints)
-- `js/` — `main.js` (nav, scroll, FAQ), `waitlist.js` (form logic), `referral.js` (referral codes + sharing), `supabase.js` (backend config)
+- Email/password signup and login with persistent Supabase sessions.
+- Animated, responsive account screens and a three-step workspace setup.
+- An owner’s dashboard connecting invoices, appointments, payroll drafts, MCP, the AI Agent, tasks, review decisions, and activity.
+- Invoicing drafts with customer, line description, due date, currency, and manually recorded status. Elio does not send invoices or collect/verify payments.
+- Scheduling records with local time conversion, optional customer links, and overlap warnings. The page does not sync an external calendar by itself.
+- Manual payroll runs and pay entries. Elio performs no tax or net-pay calculations, payroll filing, or money transfers.
+- MCP management continues through the existing OAuth/server implementation and its configured scopes.
+- The AI Agent answers from business records and can turn a suggested next step into a task only after the owner reviews and saves it. Chat replies do not mutate records.
+- Existing customer, task, follow-up, approvals, and activity records remain in place. Approving a follow-up records approval; it does not send email.
 
-## Running it locally
+## Data setup and release status
 
-No build step is required. Because the pages use `fetch`-based Supabase calls, open them through a local server rather than `file://`:
+The product files and additive migration are in this checkout. The hosted database migration and Edge Function update have not been applied or deployed from this session. New invoicing, scheduling, and payroll pages require `012_owner_workspace.sql`; the AI Agent’s new context requires redeploying `function-ai-assistant.ts`. Existing database records are not dropped by the migration.
 
-```bash
-# from inside the elio/ folder
-python3 -m http.server 8000
-# then visit http://localhost:8000
+Run the migrations in order in Supabase SQL Editor, including `012_owner_workspace.sql` after the existing migrations. Keep RLS enabled and apply the migration only to the intended project. The workspace database is owner-scoped; payroll entries contain manually entered names and amounts and should not include bank or government identity numbers.
+
+## Local development
+
+Run from the repository root in PowerShell:
+
+```powershell
+node dev-server.mjs
 ```
 
-## Connecting Supabase
+Then open `http://localhost:8000/signup.html`. Use HTTP rather than `file://` so ES modules and browser session persistence work.
 
-1. Create a free project at [supabase.com](https://supabase.com).
-2. In **Project Settings → API**, copy your **Project URL** and **anon public key**.
-3. Open `js/supabase.js` and replace `YOUR_SUPABASE_URL` and `YOUR_SUPABASE_ANON_KEY` with the Project URL and anon public key for the Elio project. Never use the service_role key in browser code.
-4. In **Supabase Dashboard → SQL Editor**, run the complete file `supabase/migrations/001_waitlist.sql`. It creates a private `waitlist_users` table and an anonymous `join_waitlist` RPC. The RPC validates input, rejects duplicate emails, generates referral codes, and credits valid referrers atomically.
+Browser configuration uses `config.js` for the project URL and anon key. Never place the Supabase service-role key, Composio secrets, or `OPENAI_API_KEY` in browser files. The server loads local secrets from `.env`; `.env` must never be committed or served.
 
-Until Supabase is configured, the waitlist form still works end-to-end for testing — submissions are logged to the browser console and the user is still taken to the success page with a working referral code.
+For the local MCP endpoint, the Node server also needs the server-only Supabase service-role key and MCP OAuth migrations installed. Do not expose that key to browser code.
 
-## How the referral system works
+## Project structure
 
-- Every signup gets a randomly generated 6-character code (e.g. `AB3F9K`).
-- Sharing `waitlist.html?ref=AB3F9K` credits that code's owner if the new signup completes the form.
-- Referral counts are stored on each user's row in `waitlist_users.referral_count`.
-- Rewards are purely presentational right now (1 invite → Priority Access, 3 → Early Access, 5 → VIP Early Access) — wire up real fulfillment later.
+Product files stay flat at the repository root. `mvp/` is a frozen reference snapshot and must not be edited or deployed.
 
-## What's intentionally not built
+- `index.html`, `signup.html`, `login.html`, `onboarding.html`: public and first-run experience.
+- `dashboard.html`, `invoices.html`, `schedule.html`, `payroll.html`, and the other authenticated pages: workspace routes.
+- `owner-work.js`, `*-service.js`, `app.js`: workspace renderers and data access.
+- `001_*.sql` through `012_*.sql`: database migrations; `012_owner_workspace.sql` adds invoice, appointment, and manual payroll tables with RLS and explicit grants.
+- `function-*.ts`, `oauth-*.js`, `mcp-api.js`: server-side AI, OAuth, and MCP handlers.
 
-Per the project brief, this repository only covers the pre-launch marketing site. It does **not** include the Elio product dashboard, authentication, billing, or any AI agent functionality. Integrations listed on the site (Gmail, Stripe, Paystack, etc.) are labeled as planned and are not live.
+## Setup order
 
-## Customizing
+1. Configure Supabase Auth URL settings for local and deployed domains.
+2. Apply `001_waitlist.sql` only if waitlist support is needed, then apply the documented product migrations in order (`002_elio_mvp.sql` through `012_owner_workspace.sql`).
+3. Confirm `config.js` contains only the Supabase URL and anon key.
+4. Create a new account at `/signup.html` and complete onboarding.
+5. Deploy `function-ai-assistant.ts` after its context-query update; keep `OPENAI_API_KEY` server-side.
+6. Verify signup, workspace isolation, module CRUD, owner-review states, and logout against a non-production test account before release.
 
-- Brand colors and fonts live as CSS variables at the top of `css/style.css`.
-- Replace every `<!-- Replace this placeholder with the official Elio mascot -->` comment and its neighboring `.mascot-placeholder` div with real mascot artwork once available.
-- Copy for every section matches the approved brief; adjust in the relevant HTML file directly since there's no CMS layer.
+There is no frontend build step or automated test runner. Local syntax or static checks do not verify Supabase RLS, Auth, Edge Functions, MCP OAuth, or production behavior.
